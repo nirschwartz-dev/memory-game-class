@@ -13,9 +13,9 @@
     :root {
       --bg1: #f8fbff;
       --bg2: #eef5ff;
-      --card-radius: 18px;
-      --shadow: 0 8px 18px rgba(0, 0, 0, 0.10);
-      --shadow-strong: 0 12px 24px rgba(0, 0, 0, 0.16);
+      --card-radius: 14px;
+      --shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
+      --shadow-strong: 0 10px 22px rgba(0, 0, 0, 0.14);
       --blue: #2563eb;
       --blue2: #1d4ed8;
       --pink1: #fb7185;
@@ -23,66 +23,87 @@
       --text: #1f2937;
     }
 
-    body {
+    html, body {
       margin: 0;
+      height: 100%;
+      overflow: hidden;
       font-family: Arial, sans-serif;
-      color: var(--text);
-      text-align: center;
-      min-height: 100vh;
-      padding: 18px;
       background:
         radial-gradient(circle at top right, #fff6d8 0%, transparent 24%),
         radial-gradient(circle at top left, #dff6ff 0%, transparent 28%),
         linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: var(--text);
+    }
+
+    body {
+      padding: 8px;
+    }
+
+    .app {
+      height: calc(100vh - 16px);
+      display: grid;
+      grid-template-rows:
+        auto   /* title */
+        auto   /* topbar */
+        auto   /* controls */
+        auto   /* status */
+        minmax(0, 1fr); /* board area */
+      gap: 8px;
+      max-width: 1280px;
+      margin: 0 auto;
     }
 
     h1 {
-      margin: 0 0 14px;
-      font-size: clamp(30px, 4vw, 46px);
+      margin: 0;
+      text-align: center;
+      font-size: clamp(22px, 2.2vw, 38px);
+      line-height: 1.1;
       color: #0f172a;
     }
 
     .topbar {
-      width: min(1200px, 96vw);
-      margin: 0 auto 16px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+      gap: 8px;
     }
 
     .panel {
-      background: rgba(255,255,255,0.9);
-      border-radius: 18px;
-      padding: 14px 12px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 14px;
+      padding: 8px 6px;
       box-shadow: var(--shadow);
+      text-align: center;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .panel .label {
-      font-size: 14px;
+      font-size: clamp(11px, 1vw, 13px);
       color: #475569;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .panel .value {
-      font-size: 28px;
+      font-size: clamp(18px, 1.5vw, 26px);
       font-weight: 700;
       color: #0f172a;
+      line-height: 1.1;
     }
 
     .controls {
-      width: min(1200px, 96vw);
-      margin: 0 auto 16px;
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     button.ui-btn {
       border: none;
-      border-radius: 14px;
-      padding: 12px 18px;
-      font-size: 16px;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: clamp(13px, 1vw, 15px);
       font-weight: 700;
       cursor: pointer;
       box-shadow: var(--shadow);
@@ -105,42 +126,49 @@
     }
 
     .status {
-      width: min(1200px, 96vw);
-      margin: 0 auto 18px;
-      background: rgba(255,255,255,0.9);
-      border-radius: 18px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 14px;
       box-shadow: var(--shadow);
-      padding: 12px 14px;
-      min-height: 56px;
+      padding: 8px 10px;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 21px;
+      text-align: center;
+      font-size: clamp(15px, 1.2vw, 20px);
       font-weight: 700;
       color: #0f172a;
+      line-height: 1.2;
     }
 
-    .game-wrap {
+    .board-wrap {
+      min-height: 0;
       display: flex;
+      align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
-    /* חשוב: LTR כדי שהפסיפס יישב נכון */
+    /* חשוב: LTR כדי שהפסיפס יוצג נכון */
     .board {
       direction: ltr;
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 10px;
-      width: min(1200px, 96vw);
+      gap: 6px;
+      justify-content: center;
+      align-content: center;
+      width: fit-content;
+      height: fit-content;
+      margin: 0 auto;
     }
 
     .card {
       position: relative;
-      aspect-ratio: 1 / 1;
       cursor: pointer;
       perspective: 1200px;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      width: var(--card-size);
+      height: var(--card-size);
     }
 
     .card.disabled {
@@ -152,7 +180,7 @@
       inset: 0;
       transform-style: preserve-3d;
       -webkit-transform-style: preserve-3d;
-      transition: transform 0.6s ease;
+      transition: transform 0.55s ease;
       border-radius: var(--card-radius);
     }
 
@@ -185,17 +213,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 6px;
       direction: rtl;
       text-align: center;
-      line-height: 1.1;
-      font-size: clamp(19px, 1.8vw, 30px);
+      line-height: 1.05;
+      font-size: clamp(12px, 1vw, 24px);
       font-weight: 700;
       color: #1e3a8a;
+      word-break: break-word;
     }
 
     .card:not(.flipped):not(.matched):hover .card-inner {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
     .card.matched .card-front {
@@ -216,57 +245,73 @@
       }
     }
 
-    /* לא משנים את מספר העמודות כדי לא לשבור את הפסיפס */
-    @media (max-width: 620px) {
+    @media (max-width: 640px) {
+      html, body {
+        overflow: auto;
+      }
+
       body {
-        padding: 10px;
+        padding: 8px;
       }
 
-      .board {
-        gap: 6px;
+      .app {
+        height: auto;
+        min-height: calc(100vh - 16px);
+        grid-template-rows: auto auto auto auto auto;
       }
 
-      .panel .value {
-        font-size: 22px;
+      .topbar {
+        grid-template-columns: repeat(2, 1fr);
       }
 
-      .status {
-        font-size: 18px;
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      button.ui-btn {
+        width: min(320px, 100%);
+      }
+
+      .board-wrap {
+        overflow: visible;
       }
     }
   </style>
 </head>
 <body>
-  <h1>משחק זיכרון - כיתה ב' 3</h1>
+  <div class="app">
+    <h1>משחק זיכרון - כיתה ב' 3</h1>
 
-  <div class="topbar">
-    <div class="panel">
-      <div class="label">זמן</div>
-      <div class="value" id="timer">00:00</div>
+    <div class="topbar">
+      <div class="panel">
+        <div class="label">זמן</div>
+        <div class="value" id="timer">00:00</div>
+      </div>
+      <div class="panel">
+        <div class="label">מהלכים</div>
+        <div class="value" id="moves">0</div>
+      </div>
+      <div class="panel">
+        <div class="label">זוגות שנמצאו</div>
+        <div class="value" id="pairs">0 / 28</div>
+      </div>
+      <div class="panel">
+        <div class="label">צלילים</div>
+        <div class="value" id="soundStatus">פועלים</div>
+      </div>
     </div>
-    <div class="panel">
-      <div class="label">מהלכים</div>
-      <div class="value" id="moves">0</div>
-    </div>
-    <div class="panel">
-      <div class="label">זוגות שנמצאו</div>
-      <div class="value" id="pairs">0 / 28</div>
-    </div>
-    <div class="panel">
-      <div class="label">צלילים</div>
-      <div class="value" id="soundStatus">פועלים</div>
-    </div>
-  </div>
 
-  <div class="controls">
-    <button class="ui-btn primary-btn" onclick="initGame()">ערבוב מחדש</button>
-    <button class="ui-btn sound-btn" id="soundToggleBtn" onclick="toggleSound()">כיבוי צלילים</button>
-  </div>
+    <div class="controls">
+      <button class="ui-btn primary-btn" onclick="initGame()">ערבוב מחדש</button>
+      <button class="ui-btn sound-btn" id="soundToggleBtn" onclick="toggleSound()">כיבוי צלילים</button>
+    </div>
 
-  <div class="status" id="status">מצאו את כל הזוגות</div>
+    <div class="status" id="status">מצאו את כל הזוגות</div>
 
-  <div class="game-wrap">
-    <div class="board" id="board"></div>
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
   </div>
 
   <script>
@@ -277,8 +322,6 @@
       "גאיה","מאיה","נגה","ברק"
     ];
 
-    const COLS = 8;
-    const ROWS = 7;
     const TOTAL_PAIRS = studentNames.length;
     const TOTAL_CARDS = TOTAL_PAIRS * 2;
 
@@ -289,6 +332,14 @@
     const pairsEl = document.getElementById("pairs");
     const soundStatusEl = document.getElementById("soundStatus");
     const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const appEl = document.querySelector(".app");
+    const topbarEl = document.querySelector(".topbar");
+    const controlsEl = document.querySelector(".controls");
+    const boardWrapEl = document.querySelector(".board-wrap");
+
+    let COLS = 8;
+    let ROWS = 7;
+    let GAP = 6;
 
     let firstCard = null;
     let secondCard = null;
@@ -302,6 +353,18 @@
 
     let soundEnabled = true;
     let audioCtx = null;
+    let deckState = [];
+
+    function isMobile() {
+      return window.innerWidth <= 640;
+    }
+
+    function getLayout() {
+      if (isMobile()) {
+        return { cols: 4, rows: Math.ceil(TOTAL_CARDS / 4), gap: 6 };
+      }
+      return { cols: 8, rows: 7, gap: 6 };
+    }
 
     function setupAudio() {
       if (!audioCtx) {
@@ -405,6 +468,32 @@
       return arr;
     }
 
+    function calcCardSize() {
+      const layout = getLayout();
+      COLS = layout.cols;
+      ROWS = layout.rows;
+      GAP = layout.gap;
+
+      board.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+      board.style.gap = `${GAP}px`;
+
+      if (isMobile()) {
+        const availableWidth = boardWrapEl.clientWidth || window.innerWidth - 16;
+        const sizeByWidth = Math.floor((availableWidth - GAP * (COLS - 1)) / COLS);
+        board.style.setProperty("--card-size", `${Math.max(58, sizeByWidth)}px`);
+        return;
+      }
+
+      const boardAreaWidth = boardWrapEl.clientWidth;
+      const boardAreaHeight = boardWrapEl.clientHeight;
+
+      const sizeByWidth = Math.floor((boardAreaWidth - GAP * (COLS - 1)) / COLS);
+      const sizeByHeight = Math.floor((boardAreaHeight - GAP * (ROWS - 1)) / ROWS);
+      const finalSize = Math.max(52, Math.min(sizeByWidth, sizeByHeight));
+
+      board.style.setProperty("--card-size", `${finalSize}px`);
+    }
+
     function createCard(name, boardIndex) {
       const card = document.createElement("div");
       card.className = "card";
@@ -412,8 +501,9 @@
 
       const col = boardIndex % COLS;
       const row = Math.floor(boardIndex / COLS);
-      const bgX = (col / (COLS - 1)) * 100;
-      const bgY = (row / (ROWS - 1)) * 100;
+
+      const bgX = COLS === 1 ? 0 : (col / (COLS - 1)) * 100;
+      const bgY = ROWS === 1 ? 0 : (row / (ROWS - 1)) * 100;
 
       card.innerHTML = `
         <div class="card-inner">
@@ -488,7 +578,7 @@
           firstCard.classList.remove("flipped");
           secondCard.classList.remove("flipped");
           resetTurn();
-        }, 900);
+        }, 850);
       }
     }
 
@@ -505,8 +595,15 @@
       unlockAudio();
     }
 
-    function initGame() {
+    function renderBoard() {
+      calcCardSize();
       board.innerHTML = "";
+      for (let i = 0; i < TOTAL_CARDS; i++) {
+        board.appendChild(createCard(deckState[i], i));
+      }
+    }
+
+    function initGame() {
       firstCard = null;
       secondCard = null;
       lockBoard = false;
@@ -515,15 +612,30 @@
 
       resetTimer();
       updateStats();
-
       statusEl.textContent = "מצאו את כל הזוגות";
 
-      const deck = shuffle([...studentNames, ...studentNames]);
+      deckState = shuffle([...studentNames, ...studentNames]);
+      renderBoard();
+    }
 
-      for (let i = 0; i < TOTAL_CARDS; i++) {
-        board.appendChild(createCard(deck[i], i));
+    function rebuildForResize() {
+      const oldCols = COLS;
+      const oldRows = ROWS;
+      calcCardSize();
+
+      const layout = getLayout();
+      if (layout.cols !== oldCols || layout.rows !== oldRows) {
+        renderBoard();
       }
     }
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        rebuildForResize();
+      }, 120);
+    });
 
     document.addEventListener("pointerdown", unlockAudio, { once: true });
     initGame();
