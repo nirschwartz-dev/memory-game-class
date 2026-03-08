@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>משחק זיכרון - כיתה ב' 3</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg1: #f8fbff;
+      --bg2: #eef5ff;
+      --card-radius: 18px;
+      --shadow: 0 8px 18px rgba(0, 0, 0, 0.10);
+      --shadow-strong: 0 12px 24px rgba(0, 0, 0, 0.16);
+      --blue: #2563eb;
+      --blue2: #1d4ed8;
+      --pink1: #fb7185;
+      --pink2: #ec4899;
+      --text: #1f2937;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      text-align: center;
+      min-height: 100vh;
+      padding: 18px;
+      background:
+        radial-gradient(circle at top right, #fff6d8 0%, transparent 24%),
+        radial-gradient(circle at top left, #dff6ff 0%, transparent 28%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4vw, 46px);
+      color: #0f172a;
+    }
+
+    .topbar {
+      width: min(1200px, 96vw);
+      margin: 0 auto 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.9);
+      border-radius: 18px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel .label {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .panel .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .controls {
+      width: min(1200px, 96vw);
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button.ui-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button.ui-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-strong);
+    }
+
+    .primary-btn {
+      background: linear-gradient(180deg, var(--blue), var(--blue2));
+      color: white;
+    }
+
+    .sound-btn {
+      background: linear-gradient(180deg, var(--pink1), var(--pink2));
+      color: white;
+    }
+
+    .status {
+      width: min(1200px, 96vw);
+      margin: 0 auto 18px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .game-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* חשוב: LTR כדי שהפסיפס יישב נכון */
+    .board {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      width: min(1200px, 96vw);
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      perspective: 1200px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card.disabled {
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.6s ease;
+      border-radius: var(--card-radius);
+    }
+
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-back {
+      background-image: url("class.png");
+      background-repeat: no-repeat;
+      background-color: white;
+      border: 2px solid rgba(255,255,255,0.85);
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 3px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      direction: rtl;
+      text-align: center;
+      line-height: 1.1;
+      font-size: clamp(19px, 1.8vw, 30px);
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .card:not(.flipped):not(.matched):hover .card-inner {
+      transform: translateY(-2px);
+    }
+
+    .card.matched .card-front {
+      border-color: #86efac;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.12), var(--shadow-strong);
+      animation: matchedPulse 0.35s ease;
+    }
+
+    @keyframes matchedPulse {
+      0% { transform: rotateY(180deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.04); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* לא משנים את מספר העמודות כדי לא לשבור את הפסיפס */
+    @media (max-width: 620px) {
+      body {
+        padding: 10px;
+      }
+
+      .board {
+        gap: 6px;
+      }
+
+      .panel .value {
+        font-size: 22px;
+      }
+
+      .status {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>משחק זיכרון - כיתה ב' 3</h1>
+
+  <div class="topbar">
+    <div class="panel">
+      <div class="label">זמן</div>
+      <div class="value" id="timer">00:00</div>
+    </div>
+    <div class="panel">
+      <div class="label">מהלכים</div>
+      <div class="value" id="moves">0</div>
+    </div>
+    <div class="panel">
+      <div class="label">זוגות שנמצאו</div>
+      <div class="value" id="pairs">0 / 28</div>
+    </div>
+    <div class="panel">
+      <div class="label">צלילים</div>
+      <div class="value" id="soundStatus">פועלים</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ui-btn primary-btn" onclick="initGame()">ערבוב מחדש</button>
+    <button class="ui-btn sound-btn" id="soundToggleBtn" onclick="toggleSound()">כיבוי צלילים</button>
+  </div>
+
+  <div class="status" id="status">מצאו את כל הזוגות</div>
+
+  <div class="game-wrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <script>
+    const studentNames = [
+      "ורד","אופל","מנור","מתן","אמה","ארבל","גלי","יובל",
+      "מילאן","בן","רוני","תומר","לני","ארי","שי","איתן",
+      "נדב","אדם","גיא","אביגיל","ליאן","זיו","לביא","מיקי",
+      "גאיה","מאיה","נגה","ברק"
+    ];
+
+    const COLS = 8;
+    const ROWS = 7;
+    const TOTAL_PAIRS = studentNames.length;
+    const TOTAL_CARDS = TOTAL_PAIRS * 2;
+
+    const board = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const timerEl = document.getElementById("timer");
+    const movesEl = document.getElementById("moves");
+    const pairsEl = document.getElementById("pairs");
+    const soundStatusEl = document.getElementById("soundStatus");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let moves = 0;
+    let matches = 0;
+
+    let timeSeconds = 0;
+    let timerInterval = null;
+    let timerStarted = false;
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function setupAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+    }
+
+    function unlockAudio() {
+      setupAudio();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.04, delay = 0) {
+      if (!soundEnabled) return;
+      setupAudio();
+      if (!audioCtx) return;
+
+      const start = audioCtx.currentTime + delay;
+      const end = start + duration;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(start);
+      osc.stop(end + 0.02);
+    }
+
+    function playFlipSound() {
+      playTone(560, 0.06, "triangle", 0.025, 0);
+    }
+
+    function playMatchSound() {
+      playTone(523, 0.10, "sine", 0.04, 0);
+      playTone(659, 0.10, "sine", 0.04, 0.08);
+      playTone(784, 0.14, "sine", 0.05, 0.16);
+    }
+
+    function playMismatchSound() {
+      playTone(220, 0.08, "sawtooth", 0.014, 0);
+      playTone(180, 0.10, "sawtooth", 0.012, 0.08);
+    }
+
+    function playWinSound() {
+      playTone(523, 0.10, "triangle", 0.04, 0);
+      playTone(659, 0.10, "triangle", 0.04, 0.10);
+      playTone(784, 0.10, "triangle", 0.05, 0.20);
+      playTone(1047, 0.22, "triangle", 0.06, 0.32);
+    }
+
+    function formatTime(seconds) {
+      const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function startTimer() {
+      if (timerStarted) return;
+      timerStarted = true;
+      timerInterval = setInterval(() => {
+        timeSeconds++;
+        timerEl.textContent = formatTime(timeSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      timerStarted = false;
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timeSeconds = 0;
+      timerEl.textContent = "00:00";
+    }
+
+    function updateStats() {
+      movesEl.textContent = moves;
+      pairsEl.textContent = `${matches} / ${TOTAL_PAIRS}`;
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function createCard(name, boardIndex) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.name = name;
+
+      const col = boardIndex % COLS;
+      const row = Math.floor(boardIndex / COLS);
+      const bgX = (col / (COLS - 1)) * 100;
+      const bgY = (row / (ROWS - 1)) * 100;
+
+      card.innerHTML = `
+        <div class="card-inner">
+          <div
+            class="card-face card-back"
+            style="
+              background-size: ${COLS * 100}% ${ROWS * 100}%;
+              background-position: ${bgX}% ${bgY}%;
+            "
+          ></div>
+          <div class="card-face card-front">${name}</div>
+        </div>
+      `;
+
+      card.addEventListener("click", () => handleFlip(card));
+      return card;
+    }
+
+    function handleFlip(card) {
+      unlockAudio();
+
+      if (lockBoard) return;
+      if (card === firstCard) return;
+      if (card.classList.contains("matched")) return;
+      if (card.classList.contains("flipped")) return;
+
+      if (!timerStarted) startTimer();
+
+      card.classList.add("flipped");
+      playFlipSound();
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      moves++;
+      updateStats();
+      lockBoard = true;
+
+      const isMatch = firstCard.dataset.name === secondCard.dataset.name;
+
+      if (isMatch) {
+        playMatchSound();
+
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+
+          firstCard.classList.add("matched", "disabled");
+          secondCard.classList.add("matched", "disabled");
+
+          matches++;
+          updateStats();
+
+          statusEl.textContent = `כל הכבוד! נמצא זוג: ${firstCard.dataset.name}`;
+          resetTurn();
+
+          if (matches === TOTAL_PAIRS) {
+            stopTimer();
+            playWinSound();
+            statusEl.textContent = `אלופים! סיימתם ב-${formatTime(timeSeconds)} וב-${moves} מהלכים`;
+          }
+        }, 500);
+
+      } else {
+        playMismatchSound();
+        statusEl.textContent = "לא תואם, נסו שוב";
+
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          resetTurn();
+        }, 900);
+      }
+    }
+
+    function resetTurn() {
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      soundStatusEl.textContent = soundEnabled ? "פועלים" : "כבויים";
+      soundToggleBtn.textContent = soundEnabled ? "כיבוי צלילים" : "הפעלת צלילים";
+      unlockAudio();
+    }
+
+    function initGame() {
+      board.innerHTML = "";
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+      moves = 0;
+      matches = 0;
+
+      resetTimer();
+      updateStats();
+
+      statusEl.textContent = "מצאו את כל הזוגות";
+
+      const deck = shuffle([...studentNames, ...studentNames]);
+
+      for (let i = 0; i < TOTAL_CARDS; i++) {
+        board.appendChild(createCard(deck[i], i));
+      }
+    }
+
+    document.addEventListener("pointerdown", unlockAudio, { once: true });
+    initGame();
+  </script>
+</body>
+</html>
